@@ -2,6 +2,7 @@
 //! (SQLite y diálogos nativos); en un navegador (`trunk serve`, GitHub Pages)
 //! se usa localStorage y descargas.
 
+pub mod actualizacion;
 mod navegador;
 mod tauri;
 

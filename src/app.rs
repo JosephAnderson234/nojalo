@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use crate::componentes::{Avisos, Dialogo};
+use crate::componentes::{AvisoActualizacion, Avisos, Dialogo};
 use crate::estado::Global;
 use crate::vistas::{Barra, Bienvenida, Editor, VistaCiclo};
 
@@ -22,6 +22,7 @@ pub fn App() -> impl IntoView {
             </main>
             <Dialogo />
             <Avisos />
+            <AvisoActualizacion />
         </div>
     }
 }

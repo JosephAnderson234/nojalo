@@ -47,3 +47,16 @@ pub async fn exportar(nombre: &str, contenido: &str) -> Result<bool, String> {
     let v = invoke("exportar_archivo", a_js(&Args { nombre, contenido })).await.map_err(error)?;
     Ok(v.as_bool().unwrap_or(true))
 }
+
+pub async fn version_app() -> Result<String, String> {
+    let v = invoke("version_app", js_sys::Object::new().into()).await.map_err(error)?;
+    v.as_string().ok_or_else(|| "versión inválida".to_string())
+}
+
+pub async fn abrir_descarga(url: &str) -> Result<(), String> {
+    #[derive(Serialize)]
+    struct Args<'a> {
+        url: &'a str,
+    }
+    invoke("abrir_descarga", a_js(&Args { url })).await.map(|_| ()).map_err(error)
+}

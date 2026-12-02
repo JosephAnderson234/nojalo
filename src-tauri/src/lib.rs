@@ -76,10 +76,28 @@ async fn exportar_archivo(app: tauri::AppHandle, nombre: String, contenido: Stri
     Ok(true)
 }
 
+/// Versión instalada (la de `tauri.conf.json`), para el aviso de actualización.
+#[tauri::command]
+fn version_app(app: tauri::AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+/// Página de las versiones publicadas. Solo se abren enlaces bajo ella.
+const RELEASES: &str = "https://github.com/JosephAnderson234/nojalo/releases";
+
+/// Abre en el navegador la página de una versión para descargar el instalador.
+#[tauri::command]
+fn abrir_descarga(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let url = if url.starts_with(&format!("{RELEASES}/")) { url } else { format!("{RELEASES}/latest") };
+    app.opener().open_url(url, None::<&str>).map_err(texto)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
@@ -88,7 +106,7 @@ pub fn run() {
             app.manage(Db(Mutex::new(con)));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![listar_cursos, guardar_curso, eliminar_curso, exportar_archivo])
+        .invoke_handler(tauri::generate_handler![listar_cursos, guardar_curso, eliminar_curso, exportar_archivo, version_app, abrir_descarga])
         .run(tauri::generate_context!())
         .expect("error al iniciar Nojalo");
 }

@@ -11,6 +11,17 @@ fn almacen() -> Option<web_sys::Storage> {
     web_sys::window()?.local_storage().ok()?
 }
 
+/// Texto guardado bajo `clave`, si hay.
+pub fn leer(clave: &str) -> Option<String> {
+    almacen()?.get_item(clave).ok().flatten()
+}
+
+pub fn escribir_texto(clave: &str, valor: &str) {
+    if let Some(s) = almacen() {
+        let _ = s.set_item(clave, valor);
+    }
+}
+
 pub fn listar() -> Vec<Curso> {
     almacen()
         .and_then(|s| s.get_item(CLAVE).ok().flatten())

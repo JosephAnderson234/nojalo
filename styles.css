@@ -787,3 +787,23 @@ button.peligro-fuerte:hover { filter: brightness(1.08); border-color: var(--mal)
   *, *::before, *::after { transition: none !important; animation: none !important; }
   button:active { transform: none; }
 }
+
+/* ═════════ aviso de nueva versión ═════════ */
+.actualizacion {
+  position: fixed; bottom: 24px; left: 24px; z-index: 90;
+  display: flex; gap: var(--e3); max-width: 380px;
+  background: var(--panel); color: var(--texto);
+  border: 1px solid var(--borde); border-radius: var(--radio-lg);
+  padding: var(--e4); box-shadow: var(--sombra-alta);
+  animation: entrar 220ms cubic-bezier(.2, .8, .2, 1);
+}
+.actualizacion-icono {
+  flex: 0 0 auto; display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--degradado); color: #fff;
+}
+.actualizacion-texto { display: flex; flex-direction: column; gap: var(--e1); font-size: var(--f-sm); }
+.actualizacion-texto strong { font: 700 var(--f-md)/1.3 var(--display); }
+.actualizacion-texto > span { color: var(--tenue); line-height: 1.45; }
+.actualizacion-botones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--e2); }
+.actualizacion-botones button { font-size: var(--f-xs); min-height: 30px; padding: 4px 12px; }

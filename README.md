@@ -22,9 +22,11 @@ El mismo crate `nojalo-core` corre en WASM (UI) y en nativo (backend/tests).
 
 Instaladores para Windows y Linux en [Releases](https://github.com/JosephAnderson234/nojalo/releases/latest). No están firmados: en Windows elige *Más información → Ejecutar de todas formas*.
 
+La app de escritorio revisa al abrirse si hay una versión más nueva en Releases y, si la hay, recomienda descargarla (*Descargar*, *Ahora no* u *Omitir esta versión*). Para actualizar se instala encima: los cursos se conservan.
+
 Versión web: [josephanderson234.github.io/nojalo](https://josephanderson234.github.io/nojalo/). Se publica sola con cada push a `main` (workflow `pages.yml`). En la web los datos se guardan en el navegador (localStorage), no se sincronizan con la app de escritorio.
 
-Para publicar una versión: sube `version` en `src-tauri/tauri.conf.json` y empuja un tag `vX.Y.Z`; el workflow `release.yml` compila y publica los instaladores.
+Para publicar una versión: sube `version` en `src-tauri/tauri.conf.json` y empuja un tag `vX.Y.Z`; el workflow `release.yml` compila y publica los instaladores. El tag debe ser mayor que la versión anterior para que el aviso de actualización lo detecte.
 
 ## Modelo
 
@@ -48,8 +50,8 @@ Para cada curso se calcula:
 
 Los cursos se agrupan por **ciclo** (por ejemplo `2026-2`). Al hacer clic en un ciclo de la barra lateral se abre su resumen:
 
-- **Promedio ponderado**: `Σ(nota × créditos) / Σ créditos`. Solo cuentan los cursos que ya tienen alguna nota, con su nota actual. Los cursos de 0 créditos no pesan.
-- **Proyección**: el ponderado en el peor y en el mejor caso, contando todos los cursos.
+- **Promedio ponderado**: `Σ(nota × créditos) / Σ créditos`. Solo cuentan los cursos que ya tienen alguna nota. Cada curso entra con su **nota oficial**: la nota actual redondeada al entero, con 0.5 hacia arriba (19.5 cuenta como 20 y 10.49 como 10). El redondeo se puede desactivar por curso con *Redondear nota final*. Los cursos de 0 créditos no pesan.
+- **Proyección**: el ponderado en el peor y en el mejor caso, contando todos los cursos (también con notas redondeadas).
 - Créditos asegurados, jalados y en juego. Los créditos se pueden editar desde la tabla.
 - Para renombrar el ciclo se edita su título; el cambio se aplica a todos sus cursos.
 

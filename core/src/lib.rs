@@ -11,8 +11,10 @@ mod ciclo;
 mod esquema;
 mod modelo;
 mod motor;
+mod version;
 
 pub use ciclo::*;
 pub use esquema::*;
 pub use modelo::*;
 pub use motor::*;
+pub use version::*;
