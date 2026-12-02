@@ -271,6 +271,8 @@ input.invalido, input.invalido:hover {
 }
 .meta .num, .meta .corto { width: 56px; color: var(--texto); font-weight: 600; border-radius: 999px; }
 .meta .corto { width: 76px; font-family: var(--mono); }
+.meta label.casilla { padding: 6px 12px; cursor: pointer; color: var(--texto); font-weight: 600; }
+.meta .casilla input { width: 15px; height: 15px; margin: 0; accent-color: var(--acento); cursor: pointer; }
 .meta .peligro { margin-left: auto; font-size: var(--f-xs); color: var(--tenue); background: transparent; border-color: transparent; }
 
 /* ═════════ hero: medidor + veredicto ═════════ */

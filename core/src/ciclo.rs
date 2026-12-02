@@ -1,6 +1,9 @@
 //! Ciclos académicos: agrupación de cursos y promedio ponderado por créditos.
 //!
 //! Promedio ponderado = Σ(nota × créditos) / Σ créditos
+//!
+//! Cada curso entra con su nota oficial: redondeada al entero si el curso
+//! redondea (19.5 cuenta como 20), tal como sale en el récord de notas.
 
 use crate::modelo::Curso;
 use crate::motor::{informe, Estado};
@@ -13,9 +16,14 @@ pub struct NotaCiclo {
     pub id: String,
     pub nombre: String,
     pub creditos: f64,
-    /// Nota actual (solo con lo rendido); `None` si aún no tiene notas.
+    /// Nota oficial actual (redondeada si el curso redondea); la que entra
+    /// al ponderado. `None` si aún no tiene notas.
     pub nota: Option<f64>,
-    /// Peor y mejor nota final posibles.
+    /// Nota actual sin redondear.
+    pub nota_exacta: Option<f64>,
+    /// Si `nota` está redondeada.
+    pub redondeada: bool,
+    /// Peor y mejor nota final oficiales posibles.
     pub minimo: f64,
     pub maximo: f64,
     pub estado: Estado,
@@ -70,16 +78,18 @@ pub fn resumen_ciclo<'a>(cursos: impl IntoIterator<Item = &'a Curso>) -> Resumen
             id: c.id.clone(),
             nombre: c.nombre.clone(),
             creditos: c.creditos,
-            nota: i.actual,
-            minimo: i.minimo,
-            maximo: i.maximo,
+            nota: i.actual.map(|x| c.nota_oficial(x)),
+            nota_exacta: i.actual,
+            redondeada: c.redondear,
+            minimo: c.nota_oficial(i.minimo),
+            maximo: c.nota_oficial(i.maximo),
             estado: i.estado,
             decimales: c.decimales,
             escala_max: c.escala_max,
         };
         r.creditos += c.creditos;
-        pmin += i.minimo * c.creditos;
-        pmax += i.maximo * c.creditos;
+        pmin += fila.minimo * c.creditos;
+        pmax += fila.maximo * c.creditos;
         if let Some(p) = fila.puntos() {
             r.puntos += p;
             r.creditos_con_nota += c.creditos;

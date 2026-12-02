@@ -181,6 +181,17 @@ pub fn Editor() -> impl IntoView {
                             })
                         />
                     </label>
+                    <label class="casilla" title="Así sale en el récord de notas y así cuenta en el promedio ponderado del ciclo">
+                        <input
+                            type="checkbox"
+                            prop:checked=move || curso.with(|c| c.as_ref().is_some_and(|c| c.redondear))
+                            on:change=move |ev| {
+                                let on = event_target_checked(&ev);
+                                app.editar(|c| c.redondear = on)
+                            }
+                        />
+                        "Redondear nota final"
+                    </label>
                     <button class="peligro" on:click=borrar>
                         <Icono nombre="papelera" tam=14 />
                         "Eliminar curso"

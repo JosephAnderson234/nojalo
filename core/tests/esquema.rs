@@ -127,3 +127,11 @@ fn rechaza_archivos_invalidos() {
     }
     assert!(leer_esquemas(&e.a_json()).is_err());
 }
+
+#[test]
+fn esquema_conserva_el_redondeo() {
+    let mut c = Curso::ejemplo("x", "p");
+    c.redondear = false;
+    let e = leer_esquemas(&c.esquema().a_json()).unwrap().remove(0);
+    assert!(!Curso::desde_esquema("y", "p", e).redondear);
+}

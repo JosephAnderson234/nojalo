@@ -113,7 +113,17 @@ pub fn Resumen() -> impl IntoView {
                 </svg>
                 <div class="centro">
                     <span class="cifra">{move || actual().map(|x| fmt(x, dec())).unwrap_or_else(|| "—".into())}</span>
-                    <span class="de">{move || format!("nota actual · de {}", corto(max()))}</span>
+                    <span class="de">
+                        {move || {
+                            let oficial = v.curso.with(|c| {
+                                c.as_ref().filter(|c| c.redondear).and_then(|c| actual().map(|x| c.nota_oficial(x)))
+                            });
+                            match oficial {
+                                Some(o) => format!("nota actual · oficial {} · de {}", corto(o), corto(max())),
+                                None => format!("nota actual · de {}", corto(max())),
+                            }
+                        }}
+                    </span>
                     <span class="pildora">
                         {move || match estado() {
                             Some(Estado::Aprobado) => "Aprobado",

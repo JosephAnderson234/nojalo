@@ -179,7 +179,8 @@ pub fn VistaCiclo(ciclo: String) -> impl IntoView {
                 </div>
             </section>
             <p class="nota-al-pie">
-                "Solo cuentan los cursos que ya tienen alguna nota (con su nota actual); los de 0 créditos no pesan. "
+                "Solo cuentan los cursos que ya tienen alguna nota, con su nota actual redondeada al entero (19.5 cuenta como 20) "
+                "salvo que el curso tenga desactivado el redondeo; los de 0 créditos no pesan. "
                 "La proyección incluye todos los cursos del ciclo."
             </p>
         </div>
@@ -216,9 +217,17 @@ pub fn FilaCiclo(id: String, resumen: Memo<ResumenCiclo>) -> impl IntoView {
                 clase="creditos"
                 etiqueta=Signal::derive(move || format!("Créditos de {}", fila.with(|c| c.as_ref().map(|c| c.nombre.clone()).unwrap_or_default())))
             />
-            <span class="der nota-ciclo">{txt(|c| c.nota.map(|n| fmt(n, c.decimales)).unwrap_or_else(|| "sin notas".into()))}</span>
+            <span
+                class="der nota-ciclo"
+                title=txt(|c| match c.nota_exacta {
+                    Some(x) if c.redondeada => format!("{} sin redondear", fmt(x, c.decimales)),
+                    _ => String::new(),
+                })
+            >
+                {txt(|c| c.nota.map(|n| fmt(n, dec_oficial(c))).unwrap_or_else(|| "sin notas".into()))}
+            </span>
             <span class="der mono">{txt(|c| c.puntos().map(corto).unwrap_or_else(|| "—".into()))}</span>
-            <span class="centro-t mono tenue col-rango">{txt(|c| format!("{} – {}", fmt(c.minimo, c.decimales), fmt(c.maximo, c.decimales)))}</span>
+            <span class="centro-t mono tenue col-rango">{txt(|c| format!("{} – {}", fmt(c.minimo, dec_oficial(c)), fmt(c.maximo, dec_oficial(c))))}</span>
             <span>
                 <span class="estado-chip">
                     {txt(|c| match c.estado {
@@ -229,5 +238,14 @@ pub fn FilaCiclo(id: String, resumen: Memo<ResumenCiclo>) -> impl IntoView {
                 </span>
             </span>
         </div>
+    }
+}
+
+/// Decimales de la nota oficial: 0 si el curso redondea al entero.
+fn dec_oficial(c: &NotaCiclo) -> u8 {
+    if c.redondeada {
+        0
+    } else {
+        c.decimales
     }
 }

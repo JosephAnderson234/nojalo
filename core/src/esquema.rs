@@ -27,6 +27,8 @@ pub struct Esquema {
     pub escala_max: f64,
     pub aprobatoria: f64,
     pub decimales: u8,
+    #[serde(default = "por_defecto_redondear")]
+    pub redondear: bool,
     pub raiz: Nodo,
 }
 
@@ -130,6 +132,7 @@ impl Curso {
             escala_max: self.escala_max,
             aprobatoria: self.aprobatoria,
             decimales: self.decimales,
+            redondear: self.redondear,
             raiz,
         }
     }
@@ -154,6 +157,7 @@ impl Curso {
         self.escala_max = e.escala_max;
         self.aprobatoria = e.aprobatoria;
         self.decimales = e.decimales.min(4);
+        self.redondear = e.redondear;
     }
 }
 

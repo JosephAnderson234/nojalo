@@ -151,13 +151,38 @@ pub struct Curso {
     pub aprobatoria: f64,
     /// Decimales al mostrar.
     pub decimales: u8,
+    /// Si la nota final oficial se redondea al entero (0.5 sube: 19.5 → 20).
+    /// Es la nota que cuenta en el promedio ponderado del ciclo.
+    #[serde(default = "por_defecto_redondear")]
+    pub redondear: bool,
     pub raiz: Nodo,
     pub siguiente_id: Id,
 }
 
 pub const ID_RAIZ: Id = 0;
 
+/// Los cursos guardados antes de existir `redondear` se redondean, como en el
+/// sistema vigesimal.
+pub(crate) fn por_defecto_redondear() -> bool {
+    true
+}
+
+/// Redondeo al entero con 0.5 hacia arriba (10.5 → 11, 19.49 → 19).
+/// Tolera el error de coma flotante de los promedios (19.4999999… → 20).
+pub fn redondear_nota(x: f64) -> f64 {
+    (x + 0.5 + 1e-9).floor()
+}
+
 impl Curso {
+    /// Nota oficial del curso: la nota final redondeada si el curso redondea.
+    pub fn nota_oficial(&self, x: f64) -> f64 {
+        if self.redondear {
+            redondear_nota(x)
+        } else {
+            x
+        }
+    }
+
     pub fn nuevo(id: impl Into<String>, nombre: &str, periodo: &str) -> Self {
         Curso {
             id: id.into(),
@@ -167,6 +192,7 @@ impl Curso {
             escala_max: 20.0,
             aprobatoria: 10.5,
             decimales: 2,
+            redondear: true,
             raiz: Nodo::grupo(ID_RAIZ, "Nota final", Peso::Auto, vec![]),
             siguiente_id: 1,
         }

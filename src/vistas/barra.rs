@@ -116,11 +116,11 @@ pub fn Barra() -> impl IntoView {
                                                     title=format!("{} ({texto_estado})", c.nombre)
                                                     on:click=move |_| app.abrir_curso(id_click.clone())
                                                 >
-                                                    {mini_anillo(c.nota.map_or(0.0, |x| x / c.escala_max), clase)}
+                                                    {mini_anillo(c.nota_exacta.map_or(0.0, |x| x / c.escala_max), clase)}
                                                     <span class="sr">{format!("{texto_estado}: ")}</span>
                                                     <span class="nombre">{c.nombre.clone()}</span>
                                                     <span class="nota">
-                                                        {c.nota.map(|x| fmt(x, c.decimales)).unwrap_or_else(|| "—".into())}
+                                                        {c.nota_exacta.map(|x| fmt(x, c.decimales)).unwrap_or_else(|| "—".into())}
                                                     </span>
                                                 </button>
                                             }
